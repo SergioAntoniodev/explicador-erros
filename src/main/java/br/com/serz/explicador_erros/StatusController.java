@@ -6,9 +6,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController // 
 public class StatusController {
 
-    @GetMapping("/api/status") // Alterei o endpoint para /api/status
-    public String verificarStatus() {
-        return "Api funcionando";
-    }    
+   @GetMapping("/status")
+    public String status() {
+    return "API funcionando";
 }
+    }    
+
 
