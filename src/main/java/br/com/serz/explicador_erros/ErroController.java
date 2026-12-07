@@ -1,29 +1,36 @@
 package br.com.serz.explicador_erros;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
+@RequestMapping("/api")
 public class ErroController {
 
-    private final ExplicadorService explicadorService;
+    private final ExplicadorDeErros explicador;
 
-    // Injeção de dependência: o Spring entrega o ExplicadorService pronto para uso
-    public ErroController(ExplicadorService explicadorService) {
-        this.explicadorService = explicadorService;
+    public ErroController(ExplicadorDeErros explicador) {
+        this.explicador = explicador;
     }
 
-    @PostMapping("/api/explicar")
-    public ResponseEntity<?> explicar(@RequestBody ErroRequest request) {
-        boolean semMensagem = request.getMensagem() == null || request.getMensagem().isBlank();
-        boolean semCodigo = request.getCodigo() == null || request.getCodigo().isBlank();
+    @PostMapping("/explicar")
+    public ResponseEntity<Map<String, String>> explicar(@RequestBody Map<String, String> dados) {
+        String codigo = dados.getOrDefault("codigo", "").trim();
+        String nome = dados.getOrDefault("nome", "").trim();
 
-        if (semMensagem && semCodigo) {
-            return ResponseEntity.badRequest().body("Envie pelo menos 'mensagem' ou 'codigo'.");
+        if (codigo.isEmpty() && nome.isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("erro", "Informe o número ou o nome do erro."));
         }
 
-        return ResponseEntity.ok(explicadorService.explicar(request));
+        try {
+            String explicacao = explicador.explicar(codigo, nome);
+            return ResponseEntity.ok(Map.of("explicacao", explicacao));
+        } catch (Exception e) {
+            return ResponseEntity.status(502)
+                    .body(Map.of("erro", "Não foi possível consultar o modelo: " + e.getMessage()));
+        }
     }
 }

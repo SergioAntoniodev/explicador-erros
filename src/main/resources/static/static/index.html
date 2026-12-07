@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explicador de Erros</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 16px; }
+    label { display: block; margin-top: 12px; font-weight: bold; }
+    input { width: 100%; padding: 8px; box-sizing: border-box; margin-top: 4px; }
+    button { margin-top: 16px; padding: 10px 20px; cursor: pointer; }
+    #resultado { margin-top: 24px; white-space: pre-wrap; background: #f4f4f4;
+                 padding: 16px; border-radius: 6px; display: none; }
+  </style>
+</head>
+<body>
+  <h1>Explicador de Erros</h1>
+
+  <label for="codigo">Número do erro</label>
+  <input id="codigo" placeholder="Ex: 404">
+
+  <label for="nome">Nome do erro</label>
+  <input id="nome" placeholder="Ex: Not Found">
+
+  <button id="btn" onclick="explicar()">Explicar</button>
+
+  <div id="resultado"></div>
+
+  <script>
+    async function explicar() {
+      const codigo = document.getElementById('codigo').value;
+      const nome = document.getElementById('nome').value;
+      const caixa = document.getElementById('resultado');
+      const btn = document.getElementById('btn');
+
+      caixa.style.display = 'block';
+      caixa.textContent = 'Consultando o modelo...';
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch('/api/explicar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ codigo, nome })
+        });
+        const dados = await resp.json();
+        caixa.textContent = dados.explicacao || dados.erro;
+      } catch (e) {
+        caixa.textContent = 'Falha ao conectar com o servidor.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
